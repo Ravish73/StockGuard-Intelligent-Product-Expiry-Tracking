@@ -1,0 +1,21 @@
+﻿@model IEnumerable<Stockgaurd.Data.ApplicationUser>
+<h2>Users List</h2>
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>User</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var us in Model)
+        {
+            <tr>
+                <td>@us.NormalizedUserName</td>
+                <td>
+                    <a asp-action="ManageRole" asp-route-id="@us.Id" class="btn btn-secondary">Manage Role</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

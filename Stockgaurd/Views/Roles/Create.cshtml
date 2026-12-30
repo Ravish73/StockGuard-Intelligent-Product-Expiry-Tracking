@@ -1,0 +1,19 @@
+﻿<h2>Create Role</h2>
+<form asp-action="Create" method="post">
+    <div class="form-group">
+        <label>Role Name</label>
+        <input name="roleName" class="form-control" />
+    </div>
+    <button type="submit" class="btn btn-success mt-2">Save</button>
+    <a asp-action="Index" class="btn btn-secondary mt-2">Back</a>
+</form>
+@if (!ViewData.ModelState.IsValid)
+{
+    <div class="text-danger mt-2">
+        @foreach (var error in ViewData.ModelState.Values.SelectMany(v =>
+            v.Errors))
+        {
+            <div>@error.ErrorMessage</div>
+        }
+    </div>
+}
