@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Stockgaurd.Models;
+using Stockguard.Models;
 
 namespace Stockgaurd.Data
 {
@@ -13,7 +14,7 @@ namespace Stockgaurd.Data
             : base(options)
         { }
             public DbSet<Product> Products { get; set; }
-        
+        public DbSet<Category> Categories { get; set; }
      }
     
 }
