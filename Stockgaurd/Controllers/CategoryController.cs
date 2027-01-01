@@ -1,13 +1,16 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.EntityFrameworkCore;
 using Stockgaurd.Data;
 using Stockguard.Models;
-using Microsoft.EntityFrameworkCore;
+using System.Linq;
+using System.Threading.Tasks;
+
 namespace Stockguard.Controllers
 {
-
-    [Route("api/[controller]")]
-    [ApiController]
-    public class CategoryController : ControllerBase
+    // Only Admin and Staff can access this controller
+    [Authorize(Roles = "Admin,Staff")]
+    public class CategoryController : Controller
     {
         private readonly MyAppDbContext _context;
 
@@ -16,99 +19,192 @@ namespace Stockguard.Controllers
             _context = context;
         }
 
-        // 1. Add Category
-        [HttpPost]
-        public async Task<IActionResult> AddCategory(Category category)
+        // 1. Get All Categories and Search Category
+        // Admin and Staff
+        [HttpGet]
+        public async Task<IActionResult> Index(string name)
         {
-            bool exists = await _context.Categories.
-                AnyAsync(c=>c.CategoryName== category.CategoryName);
-            if(exists){
-                return Conflict("Category already exists");
+            var categories = _context.Categories.AsQueryable();
+
+            if (!string.IsNullOrWhiteSpace(name))
+            {
+                categories = categories.Where(
+                    c => c.CategoryName.Contains(name));
             }
 
-            //Add Category
+            return View(await categories.ToListAsync());
+        }
+
+        // 2. Display Add Category Page
+        // Only Admin
+        [Authorize(Roles = "Admin")]
+        [HttpGet]
+        public IActionResult Create()
+        {
+            return View();
+        }
+
+        // 3. Add Category
+        // Only Admin
+        [Authorize(Roles = "Admin")]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Create(
+            [Bind("CategoryName")] Category category)
+        {
+            if (!ModelState.IsValid)
+            {
+                return View(category);
+            }
+
+            category.CategoryName = category.CategoryName.Trim();
+
+            bool exists = await _context.Categories.AnyAsync(
+                c => c.CategoryName == category.CategoryName);
+
+            if (exists)
+            {
+                ModelState.AddModelError(
+                    "CategoryName",
+                    "Category already exists");
+
+                return View(category);
+            }
+
             _context.Categories.Add(category);
+
             await _context.SaveChangesAsync();
 
-            return Ok(new
-            {
-                message = "Category added successfully",
-                data = category
-            });
+            return RedirectToAction(nameof(Index));
         }
 
-        // 2. Get All Categories
+        // 4. Display Update Category Page
+        // Only Admin
+        [Authorize(Roles = "Admin")]
         [HttpGet]
-        public async Task<IActionResult> GetAllCategories()
+        public async Task<IActionResult> Edit(int id)
         {
-            var categories = await _context.Categories.ToListAsync();
+            var category =
+                await _context.Categories.FindAsync(id);
 
-            return Ok(categories);
+            if (category == null)
+            {
+                return NotFound();
+            }
+
+            return View(category);
         }
 
-        // 3. Update Category
-        [HttpPut("{id}")]
-        public async Task<IActionResult> UpdateCategory(
-            int id, Category category)
+        // 5. Update Category
+        // Only Admin
+        [Authorize(Roles = "Admin")]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(
+            int id, [Bind("CategoryName")] Category category)
         {
             var existingCategory =
                 await _context.Categories.FindAsync(id);
 
             if (existingCategory == null)
             {
-                return NotFound("Category not found");
+                return NotFound();
             }
 
-            existingCategory.CategoryName = category.CategoryName;
+            category.CategoryId = id;
+
+            if (!ModelState.IsValid)
+            {
+                return View(category);
+            }
+
+            category.CategoryName = category.CategoryName.Trim();
+
+            bool exists = await _context.Categories.AnyAsync(
+                c => c.CategoryName == category.CategoryName
+                && c.CategoryId != id);
+
+            if (exists)
+            {
+                ModelState.AddModelError(
+                    "CategoryName",
+                    "Category already exists");
+
+                return View(category);
+            }
+
+            existingCategory.CategoryName =
+                category.CategoryName;
 
             await _context.SaveChangesAsync();
 
-            return Ok(new
-            {
-                message = "Category updated successfully",
-                data = existingCategory
-            });
+            return RedirectToAction(nameof(Index));
         }
 
-        // 4. Delete Category
-        [HttpDelete("{id}")]
-        public async Task<IActionResult> DeleteCategory(int id)
+        // 6. Display Delete Confirmation Page
+        // Only Admin
+        [Authorize(Roles = "Admin")]
+        [HttpGet]
+        public async Task<IActionResult> Delete(int id)
         {
-            var category = await _context.Categories.FindAsync(id);
+            var category =
+                await _context.Categories.FindAsync(id);
 
             if (category == null)
             {
-                return NotFound("Category not found");
+                return NotFound();
             }
 
-            _context.Categories.Remove(category);
-            await _context.SaveChangesAsync();
-
-            return Ok("Category deleted successfully");
+            return View(category);
         }
 
-        // 5. Search Category
-        [HttpGet("search")]
-        public async Task<IActionResult> SearchCategory(string name)
+        // 7. Delete Category
+        // Only Admin
+        [Authorize(Roles = "Admin")]
+        [HttpPost, ActionName("Delete")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            var categories = await _context.Categories
-                .Where(c => c.CategoryName.Contains(name))
-                .ToListAsync();
+            var category =
+                await _context.Categories.FindAsync(id);
 
-            return Ok(categories);
-        }
-
-        [HttpGet ("{id}") ]
-        public async Task<IActionResult> GetCategoryId(int id)
-        {
-                 var category = await _context.Categories.FindAsync(id);
             if (category == null)
             {
-                return NotFound("Category  Not Found");
-
+                return NotFound();
             }
-            return Ok(category);
+
+            try
+            {
+                _context.Categories.Remove(category);
+
+                await _context.SaveChangesAsync();
+            }
+            catch (DbUpdateException)
+            {
+                ModelState.AddModelError(
+                    "",
+                    "Unable to delete this category.");
+
+                return View("Delete", category);
+            }
+
+            return RedirectToAction(nameof(Index));
         }
 
+        // 8. Get Category By ID
+        // Admin and Staff
+        [HttpGet]
+        public async Task<IActionResult> Details(int id)
+        {
+            var category =
+                await _context.Categories.FindAsync(id);
+
+            if (category == null)
+            {
+                return NotFound();
+            }
+
+            return View(category);
+        }
     }
 }
