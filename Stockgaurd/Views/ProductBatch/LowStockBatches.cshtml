@@ -1,0 +1,47 @@
+﻿@model IEnumerable<Stockgaurd.Models.ProductBatch>
+
+<h2>Low Stock Batches</h2>
+
+<a asp-action="Index" class="btn btn-secondary">
+    Back to All Batches
+</a>
+
+<hr />
+
+@if (!Model.Any())
+{
+    <div class="alert alert-success">
+        No low-stock batches found.
+    </div>
+}
+else
+{
+    <table class="table table-bordered table-striped">
+        <thead>
+            <tr>
+                <th>Product Name</th>
+                <th>Batch Number</th>
+                <th>Available Quantity</th>
+                <th>Minimum Stock Level</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @foreach (var batch in Model)
+            {
+                <tr>
+                    <td>@batch.Product?.ProductName</td>
+                    <td>@batch.BatchNumber</td>
+                    <td>@batch.Quantity</td>
+                    <td>@batch.MinimumStockLevel</td>
+                    <td>
+                        <span class="badge bg-danger">
+                            Low Stock
+                        </span>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

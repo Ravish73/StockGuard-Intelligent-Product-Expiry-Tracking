@@ -1,0 +1,147 @@
+﻿@model Stockgaurd.Models.ProductBatch
+
+@{
+    ViewData["Title"] = "Add Product Batch";
+}
+
+<div class="container mt-4">
+
+    <h2>Add Product Batch</h2>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Success"]
+        </div>
+    }
+
+    <hr />
+
+    <form asp-controller="ProductBatch"
+          asp-action="Create"
+          method="post">
+
+        <div asp-validation-summary="ModelOnly"
+             class="text-danger">
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="ProductId" class="form-label">
+                Select Product
+            </label>
+
+            <select asp-for="ProductId"
+                    asp-items="ViewBag.Products"
+                    class="form-select">
+                <option value="">-- Select Product --</option>
+            </select>
+
+            <span asp-validation-for="ProductId"
+                  class="text-danger">
+            </span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="BatchNumber" class="form-label">
+                Batch Number
+            </label>
+
+            <input asp-for="BatchNumber"
+                   class="form-control" />
+
+            <span asp-validation-for="BatchNumber"
+                  class="text-danger">
+            </span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="ManufacturingDate"
+                   class="form-label">
+                Manufacturing Date
+            </label>
+
+            <input asp-for="ManufacturingDate"
+                   type="date"
+                   class="form-control" />
+
+            <span asp-validation-for="ManufacturingDate"
+                  class="text-danger">
+            </span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="ExpiryDate"
+                   class="form-label">
+                Expiry Date
+            </label>
+
+            <input asp-for="ExpiryDate"
+                   type="date"
+                   class="form-control" />
+
+            <span asp-validation-for="ExpiryDate"
+                  class="text-danger">
+            </span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Quantity" class="form-label">
+                Quantity
+            </label>
+
+            <input asp-for="Quantity"
+                   type="number"
+                   class="form-control" />
+
+            <span asp-validation-for="Quantity"
+                  class="text-danger">
+            </span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="CostPrice" class="form-label">
+                Cost Price
+            </label>
+
+            <input asp-for="CostPrice"
+                   type="number"
+                   step="0.01"
+                   class="form-control" />
+
+            <span asp-validation-for="CostPrice"
+                  class="text-danger">
+            </span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="MinimumStockLevel"
+                   class="form-label">
+                Minimum Stock Level
+            </label>
+
+            <input asp-for="MinimumStockLevel"
+                   type="number"
+                   class="form-control" />
+
+            <span asp-validation-for="MinimumStockLevel"
+                  class="text-danger">
+            </span>
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+            Save Batch
+        </button>
+
+        <a asp-controller="Home"
+           asp-action="Index"
+           class="btn btn-secondary">
+            Cancel
+        </a>
+
+    </form>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

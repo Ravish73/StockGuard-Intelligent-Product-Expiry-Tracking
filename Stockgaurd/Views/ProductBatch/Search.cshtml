@@ -1,0 +1,68 @@
+﻿@model IEnumerable<Stockgaurd.Models.ProductBatch>
+
+<h2>Search Product Batches</h2>
+
+<a asp-action="Index" class="btn btn-secondary">
+    Back to All Batches
+</a>
+
+<hr />
+
+<form asp-controller="ProductBatch"
+      asp-action="Search"
+      method="get">
+
+    <div class="form-group">
+        <label>Enter Product Name or Batch Number</label>
+
+        <input type="text"
+               name="searchTerm"
+               value="@ViewBag.SearchTerm"
+               class="form-control"
+               placeholder="Search batch..." />
+    </div>
+
+    <br />
+
+    <button type="submit" class="btn btn-primary">
+        Search
+    </button>
+</form>
+
+<hr />
+
+@if (!Model.Any())
+{
+    <div class="alert alert-warning">
+        No matching batches found.
+    </div>
+}
+else
+{
+    <table class="table table-bordered table-striped">
+        <thead>
+            <tr>
+                <th>Product Name</th>
+                <th>Batch Number</th>
+                <th>Manufacturing Date</th>
+                <th>Expiry Date</th>
+                <th>Quantity</th>
+                <th>Cost Price</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @foreach (var batch in Model)
+            {
+                <tr>
+                    <td>@batch.Product?.ProductName</td>
+                    <td>@batch.BatchNumber</td>
+                    <td>@batch.ManufacturingDate.ToString("dd-MM-yyyy")</td>
+                    <td>@batch.ExpiryDate.ToString("dd-MM-yyyy")</td>
+                    <td>@batch.Quantity</td>
+                    <td>@batch.CostPrice</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

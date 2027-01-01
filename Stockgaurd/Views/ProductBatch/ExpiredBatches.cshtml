@@ -1,0 +1,52 @@
+﻿@model IEnumerable<Stockgaurd.Models.ProductBatch>
+
+<h2>Expired Product Batches</h2>
+
+<a asp-action="Index" class="btn btn-secondary">
+    Back to All Batches
+</a>
+
+<hr />
+
+@if (!Model.Any())
+{
+    <div class="alert alert-success">
+        No expired batches found.
+    </div>
+}
+else
+{
+    <table class="table table-bordered table-striped">
+        <thead>
+            <tr>
+                <th>Product Name</th>
+                <th>Batch Number</th>
+                <th>Expiry Date</th>
+                <th>Quantity</th>
+                <th>Days Expired</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @foreach (var batch in Model)
+            {
+                <tr>
+                    <td>@batch.Product?.ProductName</td>
+                    <td>@batch.BatchNumber</td>
+                    <td>@batch.ExpiryDate.ToString("dd-MM-yyyy")</td>
+                    <td>@batch.Quantity</td>
+                    <td>
+                        @{
+                            var daysExpired =
+                                (DateTime.Today - batch.ExpiryDate.Date).Days;
+                        }
+
+                        <span class="badge bg-danger">
+                            @daysExpired days
+                        </span>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

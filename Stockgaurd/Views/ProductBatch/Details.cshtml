@@ -1,0 +1,99 @@
+﻿@model Stockgaurd.Models.ProductBatch
+
+@{
+    ViewData["Title"] = "Batch Details";
+}
+
+<div class="container mt-4">
+
+    <h2>Product Batch Details</h2>
+
+    <hr />
+
+    <dl class="row">
+
+        <dt class="col-sm-3">
+            Batch ID
+        </dt>
+        <dd class="col-sm-9">
+            @Model.Id
+        </dd>
+
+        <dt class="col-sm-3">
+            Product Name
+        </dt>
+        <dd class="col-sm-9">
+            @Model.Product?.ProductName
+        </dd>
+
+        <dt class="col-sm-3">
+            Batch Number
+        </dt>
+        <dd class="col-sm-9">
+            @Model.BatchNumber
+        </dd>
+
+        <dt class="col-sm-3">
+            Manufacturing Date
+        </dt>
+        <dd class="col-sm-9">
+            @Model.ManufacturingDate.ToString("dd-MM-yyyy")
+        </dd>
+
+        <dt class="col-sm-3">
+            Expiry Date
+        </dt>
+        <dd class="col-sm-9">
+            @Model.ExpiryDate.ToString("dd-MM-yyyy")
+        </dd>
+
+        <dt class="col-sm-3">
+            Quantity
+        </dt>
+        <dd class="col-sm-9">
+            @Model.Quantity
+        </dd>
+
+        <dt class="col-sm-3">
+            Cost Price
+        </dt>
+        <dd class="col-sm-9">
+            @Model.CostPrice.ToString("C")
+        </dd>
+
+        <dt class="col-sm-3">
+            Minimum Stock Level
+        </dt>
+        <dd class="col-sm-9">
+            @Model.MinimumStockLevel
+        </dd>
+
+        <dt class="col-sm-3">
+            Expiry Status
+        </dt>
+        <dd class="col-sm-9">
+            @if (Model.ExpiryDate.Date < DateTime.Today)
+            {
+                <span class="badge bg-danger">Expired</span>
+            }
+            else if (Model.ExpiryDate.Date <= DateTime.Today.AddDays(30))
+            {
+                <span class="badge bg-warning text-dark">
+                    Expiring Soon
+                </span>
+            }
+            else
+            {
+                <span class="badge bg-success">Normal</span>
+            }
+        </dd>
+
+    </dl>
+
+    <a asp-controller="ProductBatch"
+       asp-action="Index"
+       class="btn btn-secondary">
+        Back to List
+    </a>
+
+</div>
