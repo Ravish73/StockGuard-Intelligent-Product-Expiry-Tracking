@@ -1,0 +1,114 @@
+﻿@model IEnumerable<Stockgaurd.Models.ProductBatch>
+
+@{
+    ViewData["Title"] = "All Product Batches";
+}
+
+<div class="container mt-4">
+
+    <h2>All Product Batches</h2>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Success"]
+        </div>
+    }
+
+    <a asp-controller="ProductBatch"
+       asp-action="Create"
+       class="btn btn-primary mb-3">
+        Add New Batch
+    </a>
+
+    <a asp-controller="ProductBatch"
+       asp-action="SoonToExpire"
+       class="btn btn-warning">
+        Soon to Expire Batches
+    </a>
+
+    <a asp-controller="ProductBatch"
+       asp-action="ExpiredBatches"
+       class="btn btn-danger">
+        Expired Batches
+    </a>
+
+    <a asp-controller="ProductBatch"
+       asp-action="LowStockBatches"
+       class="btn btn-danger">
+        Low Stock Batches
+    </a>
+
+    <a asp-controller="ProductBatch"
+       asp-action="Search"
+       class="btn btn-info">
+        Search Batches
+    </a>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">
+            No product batches found.
+        </div>
+    }
+    else
+    {
+        <table class="table table-bordered table-striped">
+
+            <thead>
+                <tr>
+                    <th>Batch ID</th>
+                    <th>Product Name</th>
+                    <th>Batch Number</th>
+                    <th>Manufacturing Date</th>
+                    <th>Expiry Date</th>
+                    <th>Quantity</th>
+                    <th>Cost Price</th>
+                    <th>Minimum Stock</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (var batch in Model)
+                {
+                    <tr>
+                        <td>@batch.Id</td>
+                        <td>@batch.Product?.ProductName</td>
+                        <td>@batch.BatchNumber</td>
+                        <td>
+                            @batch.ManufacturingDate.ToString("dd-MM-yyyy")
+                        </td>
+                        <td>
+                            @batch.ExpiryDate.ToString("dd-MM-yyyy")
+                        </td>
+                        <td>@batch.Quantity</td>
+                        <td>@batch.CostPrice.ToString("C")</td>
+                        <td>@batch.MinimumStockLevel</td>
+                        <td>
+                            <a asp-controller="ProductBatch"
+                               asp-action="Details"
+                               asp-route-id="@batch.Id"
+                               class="btn btn-info btn-sm">
+                                Details
+                            </a>
+                            <a asp-controller="ProductBatch"
+                               asp-action="Edit"
+                               asp-route-id="@batch.Id"
+                               class="btn btn-warning btn-sm">
+                                Edit
+                            </a>
+                            <a asp-action="Delete"
+                               asp-route-id="@batch.Id"
+                               class="btn btn-danger btn-sm">
+                                Delete
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+
+        </table>
+    }
+
+</div>
