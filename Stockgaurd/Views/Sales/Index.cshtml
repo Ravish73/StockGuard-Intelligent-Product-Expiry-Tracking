@@ -1,0 +1,144 @@
+@model IEnumerable<Stockgaurd.Models.Sale>
+
+@{
+    ViewData["Title"] = "Sales Management";
+    int totalSales = ViewBag.TotalSales ?? 0;
+    int completedCount = ViewBag.CompletedCount ?? 0;
+    int cancelledCount = ViewBag.CancelledCount ?? 0;
+    decimal totalRevenue = ViewBag.TotalRevenue ?? 0m;
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+        <h2 class="mb-0">Sales Management - All Sales</h2>
+        <div class="d-flex gap-2">
+            <a asp-action="Create" class="btn btn-primary">+ Create Sale</a>
+            <a asp-action="TodaysSales" class="btn btn-info text-white">Today's Sales</a>
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card border-primary h-100">
+                <div class="card-body">
+                    <div class="text-muted small">Total Sales</div>
+                    <div class="fs-4 fw-bold">@totalSales</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-success h-100">
+                <div class="card-body">
+                    <div class="text-muted small">Completed Sales</div>
+                    <div class="fs-4 fw-bold text-success">@completedCount</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-danger h-100">
+                <div class="card-body">
+                    <div class="text-muted small">Cancelled Sales</div>
+                    <div class="fs-4 fw-bold text-danger">@cancelledCount</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-dark h-100">
+                <div class="card-body">
+                    <div class="text-muted small">Completed Revenue</div>
+                    <div class="fs-4 fw-bold">@totalRevenue.ToString("C")</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">
+            No sales records found. Click <strong>Create Sale</strong> to record your first sale.
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-bordered table-striped align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>ID</th>
+                        <th>Date</th>
+                        <th>Product</th>
+                        <th>Batch</th>
+                        <th>Customer</th>
+                        <th class="text-end">Qty</th>
+                        <th class="text-end">Unit Price</th>
+                        <th class="text-end">Total</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var sale in Model)
+                    {
+                        <tr>
+                            <td>#@sale.Id</td>
+                            <td>@sale.SaleDate.ToString("dd-MM-yyyy HH:mm")</td>
+                            <td>@(sale.Product?.ProductName ?? "N/A")</td>
+                            <td>@(sale.ProductBatch?.BatchNumber ?? "-")</td>
+                            <td>@(string.IsNullOrWhiteSpace(sale.CustomerName) ? "-" : sale.CustomerName)</td>
+                            <td class="text-end">@sale.Quantity</td>
+                            <td class="text-end">@sale.UnitPrice.ToString("C")</td>
+                            <td class="text-end fw-semibold">@sale.TotalAmount.ToString("C")</td>
+                            <td>
+                                @if (sale.Status == "Completed")
+                                {
+                                    <span class="badge bg-success">Completed</span>
+                                }
+                                else if (sale.Status == "Cancelled")
+                                {
+                                    <span class="badge bg-danger">Cancelled</span>
+                                    @if (sale.CancelledAt.HasValue)
+                                    {
+                                        <div class="small text-muted">@sale.CancelledAt.Value.ToString("dd-MM-yyyy HH:mm")</div>
+                                    }
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">@sale.Status</span>
+                                }
+                            </td>
+                            <td>
+                                @if (sale.Status == "Completed")
+                                {
+                                    <form asp-action="Cancel" asp-route-id="@sale.Id" method="post" class="d-inline"
+                                          onsubmit="return confirm('Cancel sale #@sale.Id and restore stock?');">
+                                        <input type="hidden" name="returnTo" value="Index" />
+                                        <button type="submit" class="btn btn-danger btn-sm">Cancel Sale</button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <span class="text-muted small">No action</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
