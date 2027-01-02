@@ -1,0 +1,139 @@
+@model IEnumerable<Stockgaurd.Models.Notification>
+
+@{
+    ViewData["Title"] = "Notifications";
+    string currentFilter = ViewBag.Filter ?? "All";
+    int totalCount = ViewBag.TotalCount ?? 0;
+    int unreadCount = ViewBag.UnreadCount ?? 0;
+    var filters = new[] { "All", "Unread", "Expired", "ExpiringSoon", "LowStock", "Sale" };
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+        <div>
+            <h2 class="mb-0">
+                Notifications
+                @if (unreadCount > 0)
+                {
+                    <span class="badge bg-danger fs-6 align-middle ms-2">@unreadCount unread</span>
+                }
+            </h2>
+            <small class="text-muted">Total: @totalCount notification(s)</small>
+        </div>
+        <div class="d-flex gap-2">
+            <form asp-action="RefreshAlerts" method="post" class="d-inline">
+                <button type="submit" class="btn btn-outline-primary">Refresh Alerts</button>
+            </form>
+            <form asp-action="MarkAllAsRead" method="post" class="d-inline">
+                <button type="submit" class="btn btn-success" @(unreadCount == 0 ? "disabled" : null)>
+                    Mark All as Read
+                </button>
+            </form>
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    @if (TempData["Info"] != null)
+    {
+        <div class="alert alert-info alert-dismissible fade show" role="alert">
+            @TempData["Info"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="mb-3 d-flex flex-wrap gap-2">
+        @foreach (var f in filters)
+        {
+            var isActive = string.Equals(currentFilter, f, StringComparison.OrdinalIgnoreCase);
+            var label = f == "ExpiringSoon" ? "Expiring Soon" : (f == "LowStock" ? "Low Stock" : f);
+            <a asp-action="Index" asp-route-filter="@f"
+               class="btn btn-sm @(isActive ? "btn-primary" : "btn-outline-secondary")">
+                @label
+            </a>
+        }
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">
+            No notifications found for this view.
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-bordered align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Status</th>
+                        <th>Type</th>
+                        <th>Title</th>
+                        <th>Message</th>
+                        <th>Batch</th>
+                        <th>Created At</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        var badgeClass = item.Type switch
+                        {
+                            "Expired" => "bg-danger",
+                            "ExpiringSoon" => "bg-warning text-dark",
+                            "LowStock" => "bg-info text-dark",
+                            "Sale" => "bg-success",
+                            _ => "bg-secondary"
+                        };
+                        var typeLabel = item.Type switch
+                        {
+                            "ExpiringSoon" => "Expiring Soon",
+                            "LowStock" => "Low Stock",
+                            _ => item.Type
+                        };
+                        <tr class="@(item.IsRead ? "" : "table-warning")">
+                            <td>
+                                @if (item.IsRead)
+                                {
+                                    <span class="badge bg-secondary">Read</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-primary">Unread</span>
+                                }
+                            </td>
+                            <td>
+                                <span class="badge @badgeClass">@typeLabel</span>
+                            </td>
+                            <td class="@(item.IsRead ? "" : "fw-bold")">@item.Title</td>
+                            <td>@item.Message</td>
+                            <td>
+                                @if (item.ProductBatch != null)
+                                {
+                                    <span>@item.ProductBatch.BatchNumber</span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">-</span>
+                                }
+                            </td>
+                            <td class="text-nowrap">@item.CreatedAt.ToString("dd-MM-yyyy HH:mm")</td>
+                            <td>
+                                <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline"
+                                      onsubmit="return confirm('Delete this notification?');">
+                                    <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
